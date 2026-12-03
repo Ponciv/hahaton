@@ -390,3 +390,50 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .recommendation-counter { color:var(--text-muted); font-size:12px; white-space:nowrap; }
 .recommendation-end { width:100%; color:var(--text-muted); font-size:13px; margin-top:10px; }
 @media (max-width: 700px) { .project-heading-row { flex-direction:column; } .project-actions { justify-content:flex-start; } }
+
+
+/* Палитра темы: два независимых столбца */
+.theme-control { position:relative; }
+.theme-trigger { font-size:20px; line-height:1; }
+.theme-popover { width:310px; }
+.theme-columns { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.theme-columns section { min-width:0; }
+.theme-columns b { display:block; font-size:12px; color:var(--text-muted); margin:4px 0 10px; }
+.swatch-list { display:grid; grid-template-columns:repeat(3, 30px); gap:9px; }
+.theme-swatch { width:28px; height:28px; border-radius:50%; border:2px solid var(--border); background:var(--swatch); cursor:pointer; padding:0; }
+.theme-swatch.selected { outline:2px solid var(--accent); outline-offset:3px; border-color:#fff; }
+.theme-swatch[data-theme-base="black"] { box-shadow:inset 0 0 0 1px #555; }
+.theme-popover-title { margin-bottom:14px; }
+
+/* Три базовых оттенка поверхности */
+html[data-theme^="white"] { color-scheme:light; --bg-body:#ffffff; --bg-sidebar:#f8f8f8; --bg-card:#ffffff; --bg-hover:#f2f3f5; --text-main:#202124; --text-muted:#70757d; --border:#e4e6e9; --cream:#fff4e8; --cream-text:#24242a; }
+html[data-theme^="gray"] { color-scheme:dark; --bg-body:#6f6f6f; --bg-sidebar:#646464; --bg-card:#5c5c5c; --bg-hover:#535353; --text-main:#ffffff; --text-muted:#f0f0f0; --border:#808080; --cream:#fff4e8; --cream-text:#24242a; }
+html[data-theme^="black"] { color-scheme:dark; --bg-body:#141414; --bg-sidebar:#1a1a1a; --bg-card:#242424; --bg-hover:#303030; --text-main:#f5f5f5; --text-muted:#999999; --border:#373737; --cream:#fff4e8; --cream-text:#24242a; }
+html[data-theme$="teal"] { --accent:#16a6a1; --accent-hover:#10847f; }
+html[data-theme$="red"] { --accent:#660000; --accent-hover:#4d0000; }
+html[data-theme$="gold"] { --accent:#c99a2e; --accent-hover:#a77d1e; }
+
+/* Демо-уведомления */
+.notification-trigger { position:relative; }
+.notification-panel { display:none; position:absolute; z-index:1200; top:68px; right:74px; width:min(340px, calc(100vw - 28px)); padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--bg-card); color:var(--text-main); box-shadow:0 16px 40px rgba(0,0,0,.24); }
+.notification-panel.is-open { display:block; }
+.notification-panel > strong { display:block; margin-bottom:12px; }
+.notification-panel article { display:flex; gap:10px; padding:11px 0; border-top:1px solid var(--border); font-size:13px; line-height:1.4; }
+.notification-panel small { display:block; color:var(--text-muted); margin-top:4px; }
+.notification-dot { width:8px; height:8px; flex:0 0 8px; border-radius:50%; background:var(--accent); margin-top:5px; }
+
+/* Живые подсказки поиска */
+.search { position:relative; }
+.search-suggestions { display:none; position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:1150; padding:6px; border:1px solid var(--border); border-radius:12px; background:var(--bg-card); box-shadow:0 12px 30px rgba(0,0,0,.18); }
+.search-suggestions.is-open { display:block; }
+.search-suggestions button { display:block; width:100%; padding:10px; border:0; border-radius:8px; background:transparent; color:var(--text-main); text-align:left; cursor:pointer; }
+.search-suggestions button:hover { background:var(--bg-hover); }
+.search-suggestions button:disabled { color:var(--text-muted); cursor:default; }
+
+/* Палитра независимого фона профиля */
+.profile-skin-swatches { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+.profile-skin-swatch { width:30px; height:30px; border-radius:50%; border:2px solid rgba(0,0,0,.12); background:var(--skin); cursor:pointer; padding:0; }
+.profile-skin-swatch.selected { outline:2px solid var(--accent); outline-offset:3px; }
+.profile-banner[data-profile-skin="ice"] { background:linear-gradient(135deg,#f3f5f8,#dce2ea); }
+.profile-banner[data-profile-skin="peach"] { background:linear-gradient(135deg,#fff0e7,#ffc9a9); }
+@media(max-width:600px) { .theme-popover { right:-42px; width:290px; } .notification-panel { right:10px; top:62px; } }
