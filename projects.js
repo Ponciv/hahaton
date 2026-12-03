@@ -49,6 +49,7 @@
     const error = document.getElementById('createError');
     const titleInput = document.getElementById('projectTitle');
     const descInput = document.getElementById('projectDesc');
+    const statusInput = document.getElementById('projectStatus');
     const openButton = document.getElementById('openCreateModal');
     const modalTitle = modal?.querySelector('.modal-header h2');
     const submitButton = form?.querySelector('[type="submit"]');
@@ -65,19 +66,19 @@
       const src = profileAvatar();
       grid?.querySelectorAll('.project-owner-avatar').forEach(img => { if (src) img.src = src; else img.remove(); });
     }
-    function filterProjects(value) {
+ function filterProjects(value) {
       const query = value.trim().toLocaleLowerCase('ru');
       grid?.querySelectorAll('.project-card').forEach(card => card.classList.toggle('hidden', !card.textContent.toLocaleLowerCase('ru').includes(query)));
     }
     function resetForm() {
-      editingId = null; form?.reset(); selectedIcon = 'laptop';
+      editingId = null; form?.reset(); selectedIcon = 'laptop'; if (statusInput) statusInput.value = 'active';
       if (modalTitle) modalTitle.textContent = 'Создать проект';
       if (submitButton) submitButton.textContent = 'Создать проект';
       document.querySelectorAll('.icon-option').forEach(item => item.classList.toggle('selected', item.dataset.icon === 'laptop'));
       error?.classList.remove('visible');
     }
     function openEditor(project) {
-      editingId = project.id; titleInput.value = project.title; descInput.value = project.description; selectedIcon = project.icon || 'laptop';
+      editingId = project.id; titleInput.value = project.title; descInput.value = project.description; selectedIcon = project.icon || 'laptop'; if (statusInput) statusInput.value = project.status || 'active';
       document.querySelectorAll('.icon-option').forEach(item => item.classList.toggle('selected', item.dataset.icon === selectedIcon));
       if (modalTitle) modalTitle.textContent = 'Редактировать проект';
       if (submitButton) submitButton.textContent = 'Сохранить изменения';
@@ -116,9 +117,9 @@
       if (!title || !description) { if (error) { error.textContent = 'Заполните название и описание.'; error.classList.add('visible'); } return; }
       if (editingId) {
         const project = projects.find(item => item.id === editingId);
-        if (project) Object.assign(project, { title, description, icon: selectedIcon, updatedAt: Date.now() });
+        if (project) Object.assign(project, { title, description, icon: selectedIcon, status: statusInput?.value === 'archive' ? 'archive' : 'active', updatedAt: Date.now() });
       } else {
-        projects.unshift({ id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, title, description, icon: selectedIcon, status: 'active', responses: 0, createdAt: Date.now() });
+        projects.unshift({ id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, title, description, icon: selectedIcon, status: statusInput?.value === 'archive' ? 'archive' : 'active', responses: 0, createdAt: Date.now() });
       }
       if (!safeWrite(projects)) { if (error) { error.textContent = 'Не удалось сохранить. Возможно, хранилище браузера заполнено.'; error.classList.add('visible'); } return; }
       renderSaved(); filterProjects(search?.value || ''); closeModal(modal); resetForm();
