@@ -65,7 +65,7 @@
       const src = profileAvatar();
       grid?.querySelectorAll('.project-owner-avatar').forEach(img => { if (src) img.src = src; else img.remove(); });
     }
- function filterProjects(value) {
+    function filterProjects(value) {
       const query = value.trim().toLocaleLowerCase('ru');
       grid?.querySelectorAll('.project-card').forEach(card => card.classList.toggle('hidden', !card.textContent.toLocaleLowerCase('ru').includes(query)));
     }
