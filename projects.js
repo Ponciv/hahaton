@@ -65,10 +65,15 @@
       const src = profileAvatar();
       grid?.querySelectorAll('.project-owner-avatar').forEach(img => { if (src) img.src = src; else img.remove(); });
     }
-    function filterProjects(value) {
+      function filterProjects(value) {
       const query = value.trim().toLocaleLowerCase('ru');
-      grid?.querySelectorAll('.project-card').forEach(card => card.classList.toggle('hidden', !card.textContent.toLocaleLowerCase('ru').includes(query)));
-    }
+      grid?.querySelectorAll('.project-card').forEach(card => {
+        if (!query) { card.classList.remove('hidden'); return; }
+        const title = card.querySelector('.project-info h3')?.textContent || '';
+        const desc = card.querySelector('.project-info p')?.textContent || '';
+        const haystack = (title + ' ' + desc).toLocaleLowerCase('ru');
+        card.classList.toggle('hidden', !haystack.includes(query));
+      });
     function resetForm() {
       editingId = null; form?.reset(); selectedIcon = 'laptop';
       if (modalTitle) modalTitle.textContent = 'Создать проект';
