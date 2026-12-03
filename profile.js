@@ -76,17 +76,22 @@
     const profileBanner = document.getElementById('profileBanner');
     const profileSkinPicker = document.getElementById('profileSkinPicker');
     const skinKey = 'collably_profile_skin';
-    const allowedSkins = ['cream', 'lavender', 'sky', 'mint', 'rose', 'sand'];
+    const allowedSkins = ['cream', 'lavender', 'sky', 'mint', 'rose', 'sand', 'ice', 'peach'];
     let savedSkin = 'cream';
     try { savedSkin = localStorage.getItem(skinKey) || 'cream'; } catch {}
     if (!allowedSkins.includes(savedSkin)) savedSkin = 'cream';
     if (profileBanner) profileBanner.dataset.profileSkin = savedSkin;
+    function selectProfileSkin(skin) {
+      const valid = allowedSkins.includes(skin) ? skin : 'cream';
+      if (profileBanner) profileBanner.dataset.profileSkin = valid;
+      profileSkinPicker?.querySelectorAll('[data-skin]').forEach(button => button.classList.toggle('selected', button.dataset.skin === valid));
+      try { localStorage.setItem(skinKey, valid); } catch {}
+    }
     if (profileSkinPicker) {
-      profileSkinPicker.value = savedSkin;
-      profileSkinPicker.addEventListener('change', () => {
-        const skin = allowedSkins.includes(profileSkinPicker.value) ? profileSkinPicker.value : 'cream';
-        if (profileBanner) profileBanner.dataset.profileSkin = skin;
-        try { localStorage.setItem(skinKey, skin); } catch {}
+      selectProfileSkin(savedSkin);
+      profileSkinPicker.addEventListener('click', event => {
+        const button = event.target.closest('[data-skin]');
+        if (button) selectProfileSkin(button.dataset.skin);
       });
     }
 
