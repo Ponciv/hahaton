@@ -1,59 +1,121 @@
+// Общие функции интерфейса Collably
 (() => {
   'use strict';
 
   const THEME_KEY = 'collably_theme';
-  const themes = [
-    ['dark-orange', 'Тёмная · Оранжевая'],
-    ['light-orange', 'Светлая · Оранжевая'],
-    ['dark-purple', 'Тёмная · Фиолетовая'],
-    ['light-purple', 'Светлая · Фиолетовая'],
-    ['dark-blue', 'Тёмная · Синяя'],
-    ['light-blue', 'Светлая · Синяя'],
-    ['dark-green', 'Тёмная · Зелёная'],
-    ['light-green', 'Светлая · Зелёная'],
-    ['dark-pink', 'Тёмная · Розовая'],
-    ['light-pink', 'Светлая · Розовая']
+  const baseColors = [
+    ['white', 'Белый', '#ffffff'],
+    ['gray', 'Светло-серый', '#6f6f6f'],
+    ['black', 'Чёрный', '#202124']
   ];
+  const accentColors = [
+    ['orange', 'Оранжевый', '#ff4b2b'],
+    ['purple', 'Фиолетовый', '#9b6bff'],
+    ['blue', 'Синий', '#3987f7'],
+    ['green', 'Зелёный', '#20a879'],
+    ['pink', 'Розовый', '#e84f91'],
+    ['teal', 'Бирюзовый', '#16a6a1'],
+    ['red', 'Красный', '#660000'],
+    ['gold', 'Золотой', '#c99a2e'],
+    ['yellow', 'Жёлтый', '#f2c94c'],
+    ['lime', 'Лаймовый', '#a3d900'],
+    ['mint', 'Мятный', '#75d9b2'],
+    ['emerald', 'Изумрудный', '#087f5b'],
+    ['forest', 'Лесной', '#245b3c'],
+    ['sky', 'Небесный', '#65c7f2'],
+    ['cyan', 'Голубой', '#00bcd4'],
+    ['navy', 'Тёмно-синий', '#173b73'],
+    ['indigo', 'Индиго', '#4b4ca8'],
+    ['lavender', 'Лавандовый', '#b69cff'],
+    ['plum', 'Сливовый', '#713b72'],
+    ['magenta', 'Маджента', '#d0008f'],
+    ['coral', 'Коралловый', '#ff786b'],
+    ['salmon', 'Лососёвый', '#fa927d'],
+    ['peach', 'Персиковый', '#ffb07c'],
+    ['chocolate', 'Шоколадный', '#80502f'],
+    ['copper', 'Медный', '#b86b3d'],
+    ['bronze', 'Бронзовый', '#98713c'],
+    ['silver', 'Серебристый', '#aeb8c2'],
+    ['steel', 'Стальной', '#647b91'],
+    ['slate', 'Сланцевый', '#65758b'],
+    ['rose', 'Пыльная роза', '#c77b91'],
+    ['wine', 'Бордовый', '#800f36'],
+    ['cherry', 'Вишнёвый', '#b51f45'],
+    ['khaki', 'Хаки', '#8a8b45'],
+    ['olive', 'Оливковый', '#737b28'],
+    ['turquoise', 'Бирюза', '#35c6bd'],
+    ['ice', 'Ледяной', '#a6e3e9']
+  ];
+  const themeValue = (base, accent) => `${base}-${accent}`;
+
+  const darkenHex = (hex, amount = 0.18) => {
+    const value = hex.replace('#', '');
+    const channels = [0, 2, 4].map(i => Math.max(0, Math.round(parseInt(value.slice(i, i + 2), 16) * (1 - amount))));
+    return `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+  };
 
   const safeGet = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const safeSet = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 
   function applyTheme(theme) {
-    const valid = themes.some(([id]) => id === theme) ? theme : 'dark-orange';
-    document.documentElement.dataset.theme = valid;
-    safeSet(THEME_KEY, valid);
-    const picker = document.getElementById('themePicker');
-    if (picker) picker.value = valid;
+    const parts = String(theme || '').split('-');
+    const base = ['white','gray','black'].includes(parts[0]) ? parts[0] : 'black';
+    const selectedAccent = accentColors.find(([id]) => id === parts[1]) || accentColors[0];
+    const accent = selectedAccent[0];
+    const accentHex = selectedAccent[2];
+    const value = themeValue(base, accent);
+    document.documentElement.dataset.theme = value;
+    // Применяем любой выбранный дополнительный цвет, а не только цвета из CSS-списка.
+    document.documentElement.style.setProperty('--accent', accentHex);
+    document.documentElement.style.setProperty('--accent-hover', darkenHex(accentHex));
+    safeSet(THEME_KEY, value);
+    document.querySelectorAll('[data-theme-base]').forEach(el => el.classList.toggle('selected', el.dataset.themeBase === base));
+    document.querySelectorAll('[data-theme-accent]').forEach(el => el.classList.toggle('selected', el.dataset.themeAccent === accent));
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    applyTheme(safeGet(THEME_KEY) || 'dark-orange');
+    applyTheme(safeGet(THEME_KEY) || 'black-orange');
 
     const topbar = document.querySelector('.topbar');
     const themeHost = topbar || document.querySelector('.auth-right');
     if (themeHost && !document.getElementById('themePicker')) {
       const wrap = document.createElement('div');
       wrap.className = 'theme-control';
-      wrap.innerHTML = '<button type="button" class="icon-btn theme-trigger" aria-label="Настройки темы" aria-expanded="false" title="Тема оформления"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="15.5" cy="8" r="1"/></svg></button><div class="theme-popover"><span class="theme-popover-title">Цвет и оформление</span><select id="themePicker" aria-label="Цветовая тема"></select></div>';
-      const select = wrap.querySelector('select');
+      wrap.innerHTML = `<button type="button" class="icon-btn theme-trigger" aria-label="Цвет и оформление" aria-expanded="false" title="Цвет и оформление">◉</button>
+        <div class="theme-popover"><strong class="theme-popover-title">Цвет и оформление</strong>
+        <div class="theme-columns"><section><b>Основной цвет</b><div class="swatch-list">${baseColors.map(([id,label,color]) => `<button type="button" class="theme-swatch" data-theme-base="${id}" title="${label}" aria-label="${label}" style="--swatch:${color}"></button>`).join('')}</div></section>
+        <section><b>Дополнительный цвет</b><div class="swatch-list">${accentColors.map(([id,label,color]) => `<button type="button" class="theme-swatch" data-theme-accent="${id}" title="${label}" aria-label="${label}" style="--swatch:${color}"></button>`).join('')}</div></section></div></div>`;
       const trigger = wrap.querySelector('.theme-trigger');
       trigger.addEventListener('click', () => {
         const opened = wrap.classList.toggle('is-open');
         trigger.setAttribute('aria-expanded', String(opened));
       });
+      wrap.addEventListener('click', event => {
+        const baseBtn = event.target.closest('[data-theme-base]');
+        const accentBtn = event.target.closest('[data-theme-accent]');
+        const current = (document.documentElement.dataset.theme || 'black-orange').split('-');
+        if (baseBtn) applyTheme(themeValue(baseBtn.dataset.themeBase, current[1]));
+        if (accentBtn) applyTheme(themeValue(current[0], accentBtn.dataset.themeAccent));
+      });
       document.addEventListener('click', event => {
         if (!wrap.contains(event.target)) { wrap.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); }
       });
-      themes.forEach(([id, label]) => {
-        const option = document.createElement('option');
-        option.value = id;
-        option.textContent = label;
-        select.append(option);
-      });
-      select.addEventListener('change', () => applyTheme(select.value));
       if (topbar) topbar.insertBefore(wrap, topbar.querySelector('.dropdown') || null);
       else { wrap.classList.add('auth-theme-control'); themeHost.prepend(wrap); }
-      select.value = document.documentElement.dataset.theme;
+      applyTheme(document.documentElement.dataset.theme);
+    }
+
+    // Демо-уведомления: статические примеры без backend.
+    const bell = document.querySelector('.topbar .icon-btn[aria-label="Уведомления"]');
+    if (bell) {
+      bell.classList.add('notification-trigger');
+      bell.setAttribute('aria-expanded', 'false');
+      const panel = document.createElement('div');
+      panel.className = 'notification-panel';
+      panel.innerHTML = '<strong>Уведомления</strong><article><span class="notification-dot"></span><div><b>Вас приняли в проект «Редизайн лендинга»</b><small>Только что</small></div></article><article><span class="notification-dot"></span><div><b>Вас пригласили в команду «Мобильное приложение»</b><small>2 часа назад</small></div></article><article><span class="notification-dot"></span><div><b>Ваш отклик на проект рассмотрен</b><small>Вчера</small></div></article>';
+      bell.insertAdjacentElement('afterend', panel);
+      bell.addEventListener('click', event => { event.stopPropagation(); panel.classList.toggle('is-open'); bell.setAttribute('aria-expanded', String(panel.classList.contains('is-open'))); });
+      document.addEventListener('click', event => { if (!panel.contains(event.target) && event.target !== bell) { panel.classList.remove('is-open'); bell.setAttribute('aria-expanded','false'); } });
     }
 
     const sidebar = document.getElementById('sidebar');
