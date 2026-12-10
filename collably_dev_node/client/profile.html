@@ -25,14 +25,10 @@
 
   <main class="main" id="main">
     <header class="topbar">
-      <div class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" placeholder="Поиск..." id="profileSearch">
-      </div>
       <button class="icon-btn" aria-label="Уведомления"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
 
       <div class="dropdown" data-dropdown>
-        <img src="https://i.pravatar.cc/150?img=5" alt="Аватар" class="avatar" data-dropdown-toggle id="topAvatar" tabindex="0" role="button">
+        <img src="img/IMG_5326.JPG" alt="Аватар" class="avatar" data-dropdown-toggle id="topAvatar" tabindex="0" role="button">
         <div class="dropdown-menu">
           <a href="profile.html" class="dropdown-item">Мой профиль</a>
           <a href="register.html" class="dropdown-item">Регистрация</a>
@@ -43,9 +39,9 @@
     </header>
 
     <div class="content">
-      <section class="profile-banner" id="profileBanner">
+      <section class="profile-banner" id="profileBanner" data-profile-skin="cream">
         <div class="profile-avatar-wrap">
-          <img src="https://i.pravatar.cc/150?img=5" class="profile-avatar" id="profileAvatar" alt="Аватар профиля">
+          <img src="img/IMG_5326.JPG" class="profile-avatar" id="profileAvatar" alt="Аватар профиля">
         </div>
         <div class="profile-info">
           <h1 id="displayName">Анастасия Иванова</h1>
@@ -128,13 +124,28 @@
       <form id="editProfileForm" novalidate>
         <div class="form-group" style="text-align: center; margin-bottom: 24px;">
           <span class="avatar-drop" id="avatarDrop">
-            <img src="https://i.pravatar.cc/150?img=5" id="modalAvatar" alt="Превью аватара" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); margin-bottom: 12px;">
+            <img src="img/IMG_5326.JPG" id="modalAvatar" alt="Превью аватара" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); margin-bottom: 12px;">
           </span>
           <br>
           <button type="button" class="btn btn-outline btn-sm" id="changeAvatarBtn">Поменять фотографию</button>
           <input type="file" id="avatarInput" class="avatar-upload" accept="image/*">
           <div class="count-hint">или перетащите файл на аватар (до 2 МБ)</div>
           <div class="field-error" id="avatarError"></div>
+        </div>
+
+        <div class="form-group profile-skin-edit">
+          <label>Фон профиля</label>
+          <div class="profile-skin-swatches" id="profileSkinPicker" aria-label="Палитра фона профиля">
+            <button type="button" class="profile-skin-swatch" data-skin="cream" title="Кремовый" style="--skin:#fdf0d8"></button>
+            <button type="button" class="profile-skin-swatch" data-skin="lavender" title="Лавандовый" style="--skin:#d9c8ff"></button>
+            <button type="button" class="profile-skin-swatch" data-skin="sky" title="Голубой" style="--skin:#c7e4ff"></button>
+            <button type="button" class="profile-skin-swatch" data-skin="mint" title="Мятный" style="--skin:#bdebd5"></button>
+            <button type="button" class="profile-skin-swatch" data-skin="rose" title="Розовый" style="--skin:#ffd0dc"></button>
+            <button type="button" class="profile-skin-swatch" data-skin="sand" title="Песочный" style="--skin:#e8d2b5"></button>
+            <button type="button" class="profile-skin-swatch" data-skin="ice" title="Светло-серый" style="--skin:#e3e7ed"></button>
+            <button type="button" class="profile-skin-swatch" data-skin="peach" title="Персиковый" style="--skin:#ffc9a9"></button>
+          </div>
+          <div class="count-hint">Меняется независимо от общей темы приложения.</div>
         </div>
 
         <div class="form-group">

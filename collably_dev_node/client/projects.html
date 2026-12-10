@@ -31,7 +31,7 @@
       <button class="icon-btn" aria-label="Уведомления"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
 
       <div class="dropdown" data-dropdown>
-        <img src="https://i.pravatar.cc/150?img=5" alt="Аватар" class="avatar" data-dropdown-toggle id="topAvatar" tabindex="0" role="button">
+        <img src="img/IMG_5326.JPG" alt="Аватар" class="avatar" data-dropdown-toggle id="topAvatar" tabindex="0" role="button">
         <div class="dropdown-menu">
           <a href="profile.html" class="dropdown-item">Мой профиль</a>
           <a href="register.html" class="dropdown-item">Регистрация</a>
@@ -51,7 +51,7 @@
       </div>
 
       <div class="projects-grid" id="projectsGrid">
-        <div class="card project-card" data-status="active">
+        <div class="card project-card" data-owner="other" data-status="active">
           <div class="project-card-top">
             <div class="project-icon cream"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
             <div class="project-info" style="flex-grow: 1;">
@@ -59,7 +59,6 @@
                 <h3>Редизайн лендинга <span class="applications-badge" title="Подано заявок">3</span></h3>
                 <div style="display: flex; gap: 8px;">
                   <span class="status active status-badge"><span class="status-dot"></span> Активен</span>
-                  <button class="btn-archive-toggle" onclick="toggleArchive(this)">В архив</button>
                 </div>
               </div>
               <p style="margin-top: 6px;">Обновить дизайн главной страницы и улучшить конверсию.</p>
@@ -67,21 +66,20 @@
           </div>
           <div class="project-card-footer">
             <div class="avatars">
-              <img src="https://i.pravatar.cc/150?img=1"><img src="https://i.pravatar.cc/150?img=2"><img src="https://i.pravatar.cc/150?img=3"><span>+2</span>
+              <img src="img/китаянка женщина.jpg"><img src="img/1Женщина.jpg"><img src="img/IMG_5084.JPG"><span>+2</span>
             </div>
             <span class="project-date">Обновлён 2 ч. назад</span>
           </div>
         </div>
 
-        <div class="card project-card" data-status="archive">
+        <div class="card project-card" data-owner="other" data-status="archive">
           <div class="project-card-top">
-            <div class="project-icon cream"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div>
+            <div class="project-icon cream"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V9M12 20V4M20 20v-9"/></svg></div>
             <div class="project-info" style="flex-grow: 1;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
                 <h3>Аналитика приложения</h3>
                 <div style="display: flex; gap: 8px;">
                   <span class="status archive status-badge"><span class="status-dot"></span> Архив</span>
-                  <button class="btn-archive-toggle" onclick="toggleArchive(this)">Восстановить</button>
                 </div>
               </div>
               <p style="margin-top: 6px;">Собрать и визуализировать ключевые метрики.</p>
@@ -89,13 +87,13 @@
           </div>
           <div class="project-card-footer">
             <div class="avatars">
-              <img src="https://i.pravatar.cc/150?img=4"><img src="https://i.pravatar.cc/150?img=5"><span>+1</span>
+              <img src="img/IMG_5572 (2).JPG"><img src="img/1Женщина.jpg"><span>+1</span>
             </div>
             <span class="project-date">Обновлён 1 нед. назад</span>
           </div>
         </div>
 
-        <div class="card project-card" data-status="active">
+        <div class="card project-card" data-owner="other" data-status="active">
           <div class="project-card-top">
             <div class="project-icon cream"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
             <div class="project-info" style="flex-grow: 1;">
@@ -103,7 +101,6 @@
                 <h3>Мобильное приложение <span class="applications-badge" title="Подано заявок">5</span></h3>
                 <div style="display: flex; gap: 8px;">
                   <span class="status active status-badge"><span class="status-dot"></span> Активен</span>
-                  <button class="btn-archive-toggle" onclick="toggleArchive(this)">В архив</button>
                 </div>
               </div>
               <p style="margin-top: 6px;">Разработать MVP для iOS и Android.</p>
@@ -111,13 +108,13 @@
           </div>
           <div class="project-card-footer">
             <div class="avatars">
-              <img src="https://i.pravatar.cc/150?img=6"><img src="https://i.pravatar.cc/150?img=7"><img src="https://i.pravatar.cc/150?img=8">
+              <img src="img/IMG_5578.JPG"><img src="img/IMG_5577.JPG"><img src="img/c8cc4d75-63b8-4d13-b90b-de8e0677cebb.jpg">
             </div>
             <span class="project-date">Обновлён 3 дня назад</span>
           </div>
         </div>
 
-        <div class="card project-card" data-status="done">
+        <div class="card project-card" data-owner="other" data-status="done">
           <div class="project-card-top">
             <div class="project-icon cream"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
             <div class="project-info" style="flex-grow: 1;">
@@ -125,7 +122,6 @@
                 <h3>Платформа для фрилансеров</h3>
                 <div style="display: flex; gap: 8px;">
                   <span class="status done status-badge"><span class="status-dot"></span> Завершён</span>
-                  <button class="btn-archive-toggle" onclick="toggleArchive(this)">В архив</button>
                 </div>
               </div>
               <p style="margin-top: 6px;">Создать платформу для поиска исполнителей.</p>
@@ -133,7 +129,7 @@
           </div>
           <div class="project-card-footer">
             <div class="avatars">
-              <img src="https://i.pravatar.cc/150?img=9"><img src="https://i.pravatar.cc/150?img=10">
+              <img src="img/IMG_5576.JPG"><img src="img/IMG_5326.JPG">
             </div>
             <span class="project-date">Завершён 12.04.2025</span>
           </div>
@@ -146,7 +142,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h2>Создать проект</h2>
-        <button class="modal-close" onclick="closeModal('createModal')">&times;</button>
+        <button type="button" class="modal-close" aria-label="Закрыть">&times;</button>
       </div>
       <form id="createProjectForm" novalidate>
         <div class="form-group">
@@ -161,11 +157,18 @@
           <label>Иконка проекта</label>
           <div class="icon-picker" id="iconPicker">
             <div class="icon-option selected" data-icon="laptop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-            <div class="icon-option" data-icon="chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div>
+            <div class="icon-option" data-icon="chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V9M12 20V4M20 20v-9"/></svg></div>
             <div class="icon-option" data-icon="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
             <div class="icon-option" data-icon="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
             <div class="icon-option" data-icon="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
           </div>
+        </div>
+        <div class="form-group">
+          <label for="projectStatus">Статус проекта</label>
+          <select class="form-control" id="projectStatus">
+            <option value="active">Активный</option>
+            <option value="archive">В архиве</option>
+          </select>
         </div>
         <p class="field-error" id="createError">Заполните название и описание.</p>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 12px;">Создать проект</button>
@@ -173,7 +176,7 @@
     </div>
   </div>
 
-  <script src="common.js"></script>
-  <script src="projects.js"></script>
+  <script src="common.ts"></script>
+  <script src="projects.ts"></script>
 </body>
 </html>
