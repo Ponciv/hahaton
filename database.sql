@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
     contact_email VARCHAR(80) NULL,
     telegram VARCHAR(60) NULL,
     avatar_url VARCHAR(2048) NULL,
+    reputation_points INT NOT NULL DEFAULT 0,
     role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     email_verified_at TIMESTAMP NULL DEFAULT NULL,
@@ -165,6 +166,55 @@ CREATE TABLE IF NOT EXISTS notifications (
         ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS saved_projects (
+    user_id BIGINT UNSIGNED NOT NULL,
+    project_id BIGINT UNSIGNED NOT NULL,
+    saved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, project_id),
+    KEY idx_saved_projects_project (project_id),
+    CONSTRAINT fk_saved_projects_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_saved_projects_project
+        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS project_comments (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    project_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    parent_id BIGINT UNSIGNED NULL,
+    body VARCHAR(2000) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_project_comments_project_created (project_id, created_at),
+    KEY idx_project_comments_user (user_id),
+    KEY idx_project_comments_parent (parent_id),
+    CONSTRAINT fk_project_comments_project
+        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+    CONSTRAINT fk_project_comments_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_project_comments_parent
+        FOREIGN KEY (parent_id) REFERENCES project_comments(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS reputation_history (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
+    points INT NOT NULL,
+    reason VARCHAR(180) NOT NULL,
+    related_project_id BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_reputation_user_created (user_id, created_at),
+    KEY idx_reputation_project (related_project_id),
+    CONSTRAINT fk_reputation_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reputation_project
+        FOREIGN KEY (related_project_id) REFERENCES projects(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 CREATE OR REPLACE VIEW project_list AS
 SELECT
     p.id,
@@ -187,6 +237,8 @@ FROM projects p
 JOIN users u ON u.id = p.user_id;
 
 DROP TRIGGER IF EXISTS trg_user_tags_limit;
+DROP TRIGGER IF EXISTS trg_user_tags_limit_update;
+DROP TRIGGER IF EXISTS trg_projects_add_owner;
 DROP TRIGGER IF EXISTS trg_applications_rules;
 DROP TRIGGER IF EXISTS trg_applications_rules_update;
 
@@ -204,6 +256,28 @@ BEGIN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Лимит тегов: 10';
     END IF;
+END//
+
+CREATE TRIGGER trg_user_tags_limit_update
+BEFORE UPDATE ON user_tags
+FOR EACH ROW
+BEGIN
+    IF NEW.user_id <> OLD.user_id AND (
+        SELECT COUNT(*)
+        FROM user_tags
+        WHERE user_id = NEW.user_id
+    ) >= 10 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Лимит тегов: 10';
+    END IF;
+END//
+
+CREATE TRIGGER trg_projects_add_owner
+AFTER INSERT ON projects
+FOR EACH ROW
+BEGIN
+    INSERT INTO project_members (project_id, user_id, role_title)
+    VALUES (NEW.id, NEW.user_id, 'Владелец');
 END//
 
 CREATE TRIGGER trg_applications_rules
