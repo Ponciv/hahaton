@@ -4,6 +4,9 @@
 
   type IconKey = 'laptop' | 'chart' | 'phone' | 'box' | 'star';
   type ProjectStatus = 'active' | 'archive';
+  type ProjectCreateResponse = { success: boolean; message: string };
+
+  const ICON_TYPES: IconKey[] = ['laptop', 'chart', 'phone', 'box', 'star'];
 
   interface Project {
     id: string;
@@ -277,6 +280,7 @@
       if (target.closest('.btn-archive-toggle')) {
       project.status = project.status === 'archive' ? 'active' : 'archive';
       project.updatedAt = Date.now();
+      void fetch('/api/projects', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: project.title, description: project.description, iconTypeIndex: ICON_TYPES.indexOf(project.icon), stateIndex: project.status === 'active' ? 0 : 1 }) });
       safeWrite(projects);
       renderSaved();
       filterProjects(search?.value || '');
@@ -284,52 +288,89 @@
       openEditor(project);
       }
       });
-      form?.addEventListener('submit', (event: SubmitEvent): void => {
+    form?.addEventListener('submit', async (event: SubmitEvent): Promise<void> => {
       event.preventDefault();
       const title = titleInput?.value.trim() || '';
       const description = descInput?.value.trim() || '';
       if (!title || !description) {
-      if (error) {
-      error.textContent = 'Заполните название и описание.';
-      error.classList.add('visible');
+        if (error) {
+          error.textContent = 'Заполните название и описание.';
+          error.classList.add('visible');
+        }
+        return;
       }
-      return;
-      }
+
       const nextStatus: ProjectStatus = statusInput?.value === 'archive' ? 'archive' : 'active';
+      const isEditing = editingId !== null;
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = isEditing ? 'Сохранение...' : 'Создание...';
+      }
+      try {
+        const response = await fetch('/api/projects', {
+          method: isEditing ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: title,
+            description,
+            iconTypeIndex: ICON_TYPES.indexOf(selectedIcon),
+            stateIndex: nextStatus === 'active' ? 0 : 1,
+          }),
+        });
+        const result = await response.json() as ProjectCreateResponse;
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || `Не удалось ${isEditing ? 'обновить' : 'создать'} проект.`);
+        }
+      } catch (requestError) {
+        if (error) {
+          error.textContent = requestError instanceof Error
+            ? requestError.message
+            : 'Не удалось отправить проект на сервер.';
+          error.classList.add('visible');
+        }
+        return;
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = isEditing ? 'Сохранить изменения' : 'Создать проект';
+        }
+      }
+
       if (editingId) {
-      const project = projects.find((item) => item.id === editingId);
-      if (project) {
-      Object.assign(project, {
-      title,
-      description,
-      icon: selectedIcon,
-      status: nextStatus,
-      updatedAt: Date.now()
-      });
-      }
+        const project = projects.find((item) => item.id === editingId);
+        if (project) {
+          Object.assign(project, {
+            title,
+            description,
+            icon: selectedIcon,
+            status: nextStatus,
+            updatedAt: Date.now(),
+          });
+        }
       } else {
-      projects.unshift({
-      id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-      title,
-      description,
-      icon: selectedIcon,
-      status: nextStatus,
-      responses: 0,
-      createdAt: Date.now()
-      });
+        projects.unshift({
+          id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          title,
+          description,
+          icon: selectedIcon,
+          status: nextStatus,
+          responses: 0,
+          createdAt: Date.now(),
+        });
       }
+
       if (!safeWrite(projects)) {
-      if (error) {
-      error.textContent = 'Не удалось сохранить. Возможно, хранилище браузера заполнено.';
-      error.classList.add('visible');
-      }
-      return;
+        if (error) {
+          error.textContent = 'Не удалось сохранить. Возможно, хранилище браузера заполнено.';
+          error.classList.add('visible');
+        }
+        return;
       }
       renderSaved();
       filterProjects(search?.value || '');
       closeModal(modal);
       resetForm();
-      });
+    });
       renderSaved();
       window.addEventListener('storage', (event: StorageEvent): void => {
       if (event.key === 'collably_profile') refreshProfileAvatars();

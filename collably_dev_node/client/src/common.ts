@@ -1,4 +1,6 @@
-// Общие функции интерфейса Collably
+// Shared interface functions + theme colors
+
+// Use window.resetCollablyData() to wipe client side data when testing
 (() => {
   'use strict';
 
@@ -63,6 +65,14 @@
 
   const safeGet = (key: string): string | null => { try { return localStorage.getItem(key); } catch { return null; } };
   const safeSet = (key: string, value: string): void => { try { localStorage.setItem(key, value); } catch {} };
+
+  Object.assign(window, {
+    resetCollablyData: (): void => {
+      ['collably_theme', 'collably_profile', 'collably_profile_skin', 'collably_projects', 'collably_user', 'collably_responses']
+        .forEach((key) => localStorage.removeItem(key));
+      location.reload();
+    },
+  });
 
   function applyTheme(theme: string | undefined | null): void {
     const parts = String(theme || '').split('-');

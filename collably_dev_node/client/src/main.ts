@@ -48,7 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let responded: string[] = readResponses();
   let skipped: string[] = [];                   
-  let index = 0;
 
   const remaining = (): Array<{ item: Recommendation; i: number }> =>
     recommendations
@@ -78,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const current = available[0];
-    index = current.i;
 
     if (title) title.textContent = current.item.title;
     if (meta) meta.textContent = current.item.meta;
@@ -113,25 +111,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 260);
   });
 
-  applybutton?.addEventListener('click', () => {
+  applybutton?.addEventListener('click', async () => {
     // Re-bind to a local non-null alias so the rest of the handler type-checks
     const btn = applybutton;
     const id = btn.dataset.projectId;
     if (!id || responded.includes(id)) return;
 
-    const next: string[] = [...responded, id];
-    if (!saveResponses(next)) {
-      btn.textContent = 'Не удалось сохранить';
-      return;
-    }
-    responded = next;
     btn.disabled = true;
-    btn.textContent = 'Отклик отправлен ✓';
-    card?.classList.add('recommendation-slide-out');
-    window.setTimeout(() => {
-      card?.classList.remove('recommendation-slide-out');
-      showNext();
-    }, 320);
+    try {
+      const response = await fetch('/api/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId: id }),
+      });
+      const result = await response.json() as ApplyResponse;
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Не удалось отправить отклик');
+      }
+
+      const next: string[] = [...responded, id];
+      if (!saveResponses(next)) {
+        throw new Error('Не удалось сохранить отклик');
+      }
+
+      responded = next;
+      btn.textContent = 'Отклик отправлен ✓';
+      card?.classList.add('recommendation-slide-out');
+      window.setTimeout(() => {
+        card?.classList.remove('recommendation-slide-out');
+        showNext();
+      }, 320);
+    } catch (error) {
+      btn.disabled = false;
+      btn.textContent = error instanceof Error ? error.message : 'Не удалось отправить отклик';
+    }
   });
 
   showNext();
