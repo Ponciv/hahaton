@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   interface StoredUser {
+    id: string;
     email: string;
   }
   document.addEventListener('DOMContentLoaded', (): void => {
@@ -30,7 +31,10 @@
         return showError('Пароли не совпадают.');
       }
       try {
-        const user: StoredUser = { email: address };
+        const user: StoredUser = {
+          id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          email: address,
+        };
         localStorage.setItem('collably_user', JSON.stringify(user));
       } catch {
         return showError('Браузер не разрешил сохранить данные. Проверьте настройки хранилища.');

@@ -14,7 +14,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        projects: resolve(__dirname, 'projects_page.html'),
+        projects: resolve(__dirname, 'projects.html'),
       },
     },
   },

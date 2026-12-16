@@ -13,11 +13,31 @@ type Recommendation = {
 document.addEventListener('DOMContentLoaded', () => {
   const RESPONSE_KEY = 'collably_responses';
 
-  const recommendations: Recommendation[] = [
-    { id: 'frontend-react',  title: 'Frontend-разработчик', meta: 'Удалённо • React',            description: 'Помоги развивать интерфейс продукта и улучшать пользовательский опыт.' },
-    { id: 'ux-design',       title: 'UX/UI-дизайнер',       meta: 'Удалённо • Figma',            description: 'Продумай удобные сценарии и создай визуальную систему проекта.' },
-    { id: 'content-manager', title: 'Контент-менеджер',     meta: 'Гибкий график • Контент',     description: 'Помоги команде с публикациями, текстами и развитием сообщества.' },
-  ];
+  let recommendations: Recommendation[] = [];
+
+  const iconMeta: Record<string, string> = {
+    laptop: 'Удалённо • IT',
+    chart: 'Удалённо • Аналитика',
+    phone: 'Удалённо • Мобильная разработка',
+    box: 'Удалённо • Продукт',
+    star: 'Удалённо • Проект',
+  };
+
+  const fetchAvailableProjects = async (): Promise<void> => {
+    try {
+      const response = await fetch('/api/projects');
+      const result = await response.json() as { success: boolean; projects?: Array<{ id: number | string; title: string; description: string; icon: string }> };
+      if (!response.ok || !result.success || !result.projects) return;
+      recommendations = result.projects.map((project) => ({
+        id: String(project.id),
+        title: project.title,
+        meta: iconMeta[project.icon] || 'Удалённо • Проект',
+        description: project.description,
+      }));
+    } catch {
+      recommendations = [];
+    }
+  };
 
   const readResponses = (): string[] => {
     try {
@@ -34,6 +54,19 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     } catch {
       return false;
+    }
+  };
+
+  const getUserId = (): string => {
+    try {
+      const user = JSON.parse(localStorage.getItem('collably_user') || '{}') as { id?: string; email?: string };
+      if (user.id || user.email) return user.id || user.email || '';
+
+      const fallbackId = `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem('collably_user', JSON.stringify({ id: fallbackId, email: '' }));
+      return fallbackId;
+    } catch {
+      return `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     }
   };
 
@@ -122,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const response = await fetch('/api/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId: id }),
+        body: JSON.stringify({ projectId: id, userId: getUserId() }),
       });
       const result = await response.json() as ApplyResponse;
 
@@ -148,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  showNext();
+  void fetchAvailableProjects().finally(() => showNext());
 
   document.getElementById('openMyProject')?.addEventListener('click', () => {
     location.href = 'projects.html';

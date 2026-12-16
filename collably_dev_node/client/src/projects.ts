@@ -23,7 +23,27 @@
     avatar?: string;
   }
 
+  interface StoredUser {
+    id?: string;
+    email?: string;
+  }
+
   const PROJECTS_KEY = 'collably_projects';
+
+  const getUserId = (): string => {
+    try {
+      const stored = localStorage.getItem('collably_user');
+      const user = JSON.parse(stored || '{}') as StoredUser;
+      const userId = user.id || user.email;
+      if (userId) return userId;
+
+      const fallbackId = `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem('collably_user', JSON.stringify({ id: fallbackId, email: '' }));
+      return fallbackId;
+    } catch {
+      return `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+  };
 
   const ICONS: Record<IconKey, string> = {
     laptop:
@@ -172,6 +192,30 @@
     let editingId: string | null = null;
     let projects: Project[] = safeRead();
 
+    const fetchSavedProjects = async (): Promise<void> => {
+      const userId = getUserId();
+      try {
+        const response = await fetch(`/api/projects?userId=${encodeURIComponent(userId)}`);
+        const result = await response.json() as { success: boolean; projects?: Array<{ id: number | string; title: string; description: string; icon: IconKey; status: ProjectStatus; responses?: number; created_at?: string; updated_at?: string }> };
+        if (!response.ok || !result.success || !result.projects) return;
+        projects = result.projects.map((project) => ({
+          id: String(project.id),
+          title: project.title,
+          description: project.description,
+          icon: project.icon,
+          status: project.status,
+          responses: project.responses ?? 0,
+          createdAt: project.created_at ? Date.parse(project.created_at) : Date.now(),
+          updatedAt: project.updated_at ? Date.parse(project.updated_at) : undefined,
+        }));
+        safeWrite(projects);
+        renderSaved();
+      } catch {
+        projects = safeRead();
+        renderSaved();
+      }
+    };
+
     function renderSaved(): void {
       grid?.querySelectorAll('.project-card[data-owner="self"]').forEach((card) => card.remove());
       projects
@@ -280,7 +324,7 @@
       if (target.closest('.btn-archive-toggle')) {
       project.status = project.status === 'archive' ? 'active' : 'archive';
       project.updatedAt = Date.now();
-      void fetch('/api/projects', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: project.title, description: project.description, iconTypeIndex: ICON_TYPES.indexOf(project.icon), stateIndex: project.status === 'active' ? 0 : 1 }) });
+      void fetch('/api/projects', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId: project.id, userId: getUserId(), name: project.title, description: project.description, iconTypeIndex: ICON_TYPES.indexOf(project.icon), stateIndex: project.status === 'active' ? 0 : 1 }) });
       safeWrite(projects);
       renderSaved();
       filterProjects(search?.value || '');
@@ -311,15 +355,37 @@
           method: isEditing ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            projectId: isEditing ? editingId : undefined,
+            userId: getUserId(),
             name: title,
             description,
             iconTypeIndex: ICON_TYPES.indexOf(selectedIcon),
             stateIndex: nextStatus === 'active' ? 0 : 1,
           }),
         });
-        const result = await response.json() as ProjectCreateResponse;
+        const result = await response.json() as ProjectCreateResponse & { projectId?: string };
         if (!response.ok || !result.success) {
           throw new Error(result.message || `Не удалось ${isEditing ? 'обновить' : 'создать'} проект.`);
+        }
+
+        if (!isEditing && result.projectId) {
+          editingId = null;
+          projects.unshift({
+            id: result.projectId,
+            title,
+            description,
+            icon: selectedIcon,
+            status: nextStatus,
+            responses: 0,
+            createdAt: Date.now(),
+          });
+          if (safeWrite(projects)) {
+            renderSaved();
+            filterProjects(search?.value || '');
+            closeModal(modal);
+            resetForm();
+            return;
+          }
         }
       } catch (requestError) {
         if (error) {
@@ -371,6 +437,7 @@
       closeModal(modal);
       resetForm();
     });
+      void fetchSavedProjects();
       renderSaved();
       window.addEventListener('storage', (event: StorageEvent): void => {
       if (event.key === 'collably_profile') refreshProfileAvatars();
