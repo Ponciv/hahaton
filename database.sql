@@ -199,22 +199,6 @@ CREATE TABLE IF NOT EXISTS project_comments (
         FOREIGN KEY (parent_id) REFERENCES project_comments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS reputation_history (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    user_id BIGINT UNSIGNED NOT NULL,
-    points INT NOT NULL,
-    reason VARCHAR(180) NOT NULL,
-    related_project_id BIGINT UNSIGNED NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    KEY idx_reputation_user_created (user_id, created_at),
-    KEY idx_reputation_project (related_project_id),
-    CONSTRAINT fk_reputation_user
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_reputation_project
-        FOREIGN KEY (related_project_id) REFERENCES projects(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
 CREATE OR REPLACE VIEW project_list AS
 SELECT
     p.id,
